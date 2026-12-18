@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember &amp; Ink — a three-lane card duel</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="felt" aria-label="Ember and Ink card game table">
+  <div id="vignette"></div>
+  <div id="particles"></div>
+
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">▲</span> EMBER <em>&amp;</em> INK</div>
+    <div id="round-banner">Round 1 · First to empty the other life wins</div>
+    <div class="top-actions">
+      <button id="help-btn" class="ghost-btn" type="button">? How to play</button>
+      <button id="sound-btn" class="ghost-btn" type="button">♪ Sound on</button>
+      <button id="restart-btn" class="ghost-btn" type="button">↺ Restart</button>
+    </div>
+  </header>
+
+  <section id="opponent-row" class="duelist-row">
+    <div class="portrait foe-portrait" id="foe-portrait"><span class="portrait-face">✦</span></div>
+    <div class="duelist-meta">
+      <div class="duelist-name">THE CARTOGRAPHER <span class="duelist-tag" id="foe-tag">maps every road you take</span></div>
+      <div class="life-track"><div id="foe-life-fill" class="life-fill foe-fill"></div><span id="foe-life-text" class="life-text">♥ 24</span></div>
+      <div class="pip-line">Lanes won <span id="foe-pips" class="pips"></span> · Deck <span id="foe-deck-count">19</span></div>
+    </div>
+    <div id="intent" class="intent-card">
+      <div class="intent-label">READABLE INTENT</div>
+      <div id="intent-text">She is watching your hand…</div>
+    </div>
+    <div id="foe-hand" class="foe-hand" aria-label="Opponent hand, face down"></div>
+  </section>
+
+  <main id="lanes" aria-label="Three battle lanes">
+    <div class="lane" data-lane="0">
+      <div class="lane-head"><span class="lane-key">Q</span> WEST GATE</div>
+      <div class="slot foe-slot" data-side="foe"></div>
+      <div class="clash-badge" hidden></div>
+      <div class="slot player-slot" data-side="player" tabindex="0" role="button" aria-label="Place selected card in West Gate"></div>
+    </div>
+    <div class="lane lane-center" data-lane="1">
+      <div class="lane-head"><span class="lane-key">W</span> LANTERN BRIDGE</div>
+      <div class="slot foe-slot" data-side="foe"></div>
+      <div class="clash-badge" hidden></div>
+      <div class="slot player-slot" data-side="player" tabindex="0" role="button" aria-label="Place selected card on Lantern Bridge"></div>
+    </div>
+    <div class="lane" data-lane="2">
+      <div class="lane-head"><span class="lane-key">E</span> EAST GATE</div>
+      <div class="slot foe-slot" data-side="foe"></div>
+      <div class="clash-badge" hidden></div>
+      <div class="slot player-slot" data-side="player" tabindex="0" role="button" aria-label="Place selected card in East Gate"></div>
+    </div>
+    <div id="combo-banner" hidden></div>
+    <div id="floaters"></div>
+  </main>
+
+  <section id="player-row" class="duelist-row">
+    <div class="portrait hero-portrait"><span class="portrait-face">▲</span></div>
+    <div class="duelist-meta">
+      <div class="duelist-name">YOU <span class="duelist-tag">the ink-keeper</span></div>
+      <div class="life-track"><div id="hero-life-fill" class="life-fill hero-fill"></div><span id="hero-life-text" class="life-text">♥ 24</span></div>
+      <div class="pip-line">Lanes won <span id="hero-pips" class="pips"></span> · Deck <span id="hero-deck-count">19</span></div>
+    </div>
+    <div id="ink-box">
+      <div class="intent-label">INK THIS ROUND</div>
+      <div id="ink-pips"></div>
+      <div id="ink-text">7 ink · place up to 3 cards</div>
+    </div>
+    <div id="message" role="status" aria-live="polite">Pick a card, then a lane.</div>
+    <div class="action-stack">
+      <button id="redraw-btn" class="side-btn" type="button">⇄ Redraw selected <span>(R)</span></button>
+      <button id="lock-btn" class="lock-btn" type="button">LOCK &amp; CLASH ⚔ <span>Enter</span></button>
+    </div>
+  </section>
+
+  <section id="hand-wrap">
+    <div id="hand" aria-label="Your hand"></div>
+    <div id="hand-hint">Keys <b>1–5</b> choose a card · <b>Q W E</b> place it · click a placed card to take it back · <b>R</b> redraw once · <b>Enter</b> clash</div>
+  </section>
+
+  <div id="title-screen" class="overlay">
+    <div class="title-card">
+      <div class="title-suits"><span class="suit-ember">▲</span><span class="suit-tide">≈</span><span class="suit-bloom">✿</span><span class="suit-star">★</span></div>
+      <h1>EMBER <em>&amp;</em> INK</h1>
+      <p class="title-sub">A three-lane card duel against the Cartographer.<br>Read her intent. Spend your ink. Win the lanes, empty her life.</p>
+      <div class="title-rules">
+        <div><b class="suit-ember">▲ Ember</b> burns Bloom · <b class="suit-bloom">✿ Bloom</b> drinks Tide · <b class="suit-tide">≈ Tide</b> drowns Ember · <b class="suit-star">★ Star</b> bends every rule</div>
+        <div>Pairs, triads, rainbows and runs forge <b>combos</b>. The lane winner deals the difference as damage.</div>
+      </div>
+      <div class="difficulty-row" role="group" aria-label="Difficulty">
+        <button class="diff-btn" data-diff="apprentice" type="button">Apprentice<small>Cartographer ♥ 20</small></button>
+        <button class="diff-btn selected" data-diff="adept" type="button">Adept<small>Cartographer ♥ 24</small></button>
+        <button class="diff-btn" data-diff="master" type="button">Master<small>Cartographer ♥ 30 · sharper</small></button>
+      </div>
+      <button id="start-btn" class="start-btn" type="button">DEAL THE FIRST HAND →</button>
+      <div class="title-foot">Mouse or keyboard · sound on for the full table · win and loss screens await at ♥ 0</div>
+    </div>
+    <div id="title-fan"></div>
+  </div>
+
+  <div id="help-screen" class="overlay" hidden>
+    <div class="help-card">
+      <h2>How the duel works</h2>
+      <ol>
+        <li><b>Read the intent.</b> The Cartographer commits her three cards before you place yours, and her intent card honestly names her strongest lane and favourite suit. Counter it.</li>
+        <li><b>Spend 7 ink.</b> Each card costs the ink drops in its corner. Place up to 3 cards, one per lane. An empty lane concedes 3 damage.</li>
+        <li><b>Suit advantage is +2 power:</b> ▲ Ember beats ✿ Bloom, ✿ Bloom beats ≈ Tide, ≈ Tide beats ▲ Ember. ★ Star gets +1 against everything and counts as any suit in combos.</li>
+        <li><b>Forge combos</b> across your three lanes: a pair (+2), a triad (+3), a rainbow of three suits (+2), a run of three values (+3), a high court totalling 20+ (+1).</li>
+        <li><b>Clash:</b> higher lane power wins and deals the difference. Winning ▲ scorches for +2, losing ≈ shields 2, winning ✿ mends you for 2.</li>
+        <li>Redraw one card per round with <b>R</b>. First life to zero loses; after 9 rounds the healthier duelist wins.</li>
+      </ol>
+      <button id="help-close" class="start-btn" type="button">BACK TO THE TABLE</button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay" hidden>
+    <div class="end-card">
+      <div id="end-suits" class="title-suits"></div>
+      <h1 id="end-title">VICTORY</h1>
+      <p id="end-text"></p>
+      <div id="end-stats"></div>
+      <button id="again-btn" class="start-btn" type="button">PLAY AGAIN →</button>
+      <button id="end-title-btn" class="ghost-btn big-ghost" type="button">Back to title</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
